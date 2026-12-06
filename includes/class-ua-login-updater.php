@@ -71,8 +71,10 @@ class UA_Login_Updater {
                 'tested'      => '',
                 'requires_php'=> '7.4',
             );
-        }
         } else {
+            if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
+                $transient->no_update = array();
+            }
             $transient->no_update[ UA_LOGIN_BASENAME ] = (object) array(
                 'slug' => 'ua-login',
                 'plugin' => UA_LOGIN_BASENAME,
