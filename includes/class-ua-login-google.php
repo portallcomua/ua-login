@@ -212,7 +212,8 @@ class UA_Login_Google {
         wp_set_auth_cookie( $user->ID, true, is_ssl() );
         do_action( 'wp_login', $user->user_login, $user );
 
-        $target = ! empty( $saved['redirect'] ) ? $saved['redirect'] : ( ! empty( $settings['login_redirect'] ) ? $settings['login_redirect'] : ( ! empty( $saved['context'] ) ? $saved['context'] : home_url( '/' ) ) );
+        $pro_active = UA_Login::is_pro();
+        $target = ( $pro_active && ! empty( $saved['redirect'] ) ) ? $saved['redirect'] : ( ( $pro_active && ! empty( $settings['login_redirect'] ) ) ? $settings['login_redirect'] : ( ! empty( $saved['context'] ) ? $saved['context'] : home_url( '/' ) ) );
         wp_safe_redirect( wp_validate_redirect( $target, home_url( '/' ) ) );
         exit;
     }
