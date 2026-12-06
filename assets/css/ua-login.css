@@ -9,3 +9,5 @@
 .ua-login-menu-account>.ua-login-submenu{display:none!important;position:absolute!important;top:100%;left:0;z-index:10000}
 .ua-login-menu-account:hover>.ua-login-submenu,.ua-login-menu-account:focus-within>.ua-login-submenu{display:block!important}
 .ua-toggle-password svg{display:block;width:20px;height:20px;margin:auto}
+
+.ua-login-menu-account.is-open>.ua-login-submenu{display:block!important}
