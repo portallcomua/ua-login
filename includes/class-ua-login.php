@@ -10,6 +10,7 @@ require_once UA_LOGIN_PATH . 'includes/class-ua-login-widget.php';
 require_once UA_LOGIN_PATH . 'includes/class-ua-login-settings.php';
 require_once UA_LOGIN_PATH . 'includes/class-ua-login-updater.php';
 require_once UA_LOGIN_PATH . 'includes/class-ua-login-advertising.php';
+require_once UA_LOGIN_PATH . 'includes/class-ua-login-paybox.php';
 
 final class UA_Login {
     private static $instance = null;
@@ -60,6 +61,7 @@ final class UA_Login {
         new UA_Login_Menu();
         new UA_Login_Settings();
         new UA_Login_Updater();
+        new UA_Login_PayBox();
         new UA_Login_Advertising();
 
         add_action( 'widgets_init', static function() {
