@@ -27,9 +27,10 @@ class UA_Login_Auth {
 
     private function redirect_url( $fallback = '' ) {
         $settings = UA_Login::settings();
-        $requested = isset( $_POST['redirect'] ) ? esc_url_raw( wp_unslash( $_POST['redirect'] ) ) : '';
+        $pro_active = UA_Login::is_pro();
+        $requested = $pro_active && isset( $_POST['redirect'] ) ? esc_url_raw( wp_unslash( $_POST['redirect'] ) ) : '';
         $context = isset( $_POST['context'] ) ? esc_url_raw( wp_unslash( $_POST['context'] ) ) : '';
-        $url = $requested ?: $settings['login_redirect'];
+        $url = $requested ?: ( $pro_active ? $settings['login_redirect'] : '' );
         if ( ! $url ) {
             $url = $fallback ?: ( $context ?: home_url( '/' ) );
         }
