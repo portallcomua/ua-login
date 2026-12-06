@@ -3,10 +3,17 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class UA_Login_Auth {
     public function __construct() {
+        add_action( 'wp_ajax_nopriv_ua_login_nonce', array( $this, 'refresh_nonce' ) );
+        add_action( 'wp_ajax_ua_login_nonce', array( $this, 'refresh_nonce' ) );
         foreach ( array( 'ua_login' => 'login', 'ua_register' => 'register', 'ua_lost_password' => 'lost_password' ) as $action => $method ) {
             add_action( 'wp_ajax_nopriv_' . $action, array( $this, $method ) );
             add_action( 'wp_ajax_' . $action, array( $this, $method ) );
         }
+    }
+
+    public function refresh_nonce() {
+        nocache_headers();
+        wp_send_json_success( array( 'nonce' => wp_create_nonce( 'ua_login_nonce' ) ) );
     }
 
     private function verify_request() {
