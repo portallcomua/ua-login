@@ -1,0 +1,27 @@
+name: Build and attach UA Login ZIP
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Prepare plugin directory
+        run: |
+          mkdir -p package/ua-login
+          rsync -a ./ package/ua-login/ --exclude='.git' --exclude='.github' --exclude='package' --exclude='test'
+      - name: Build installable ZIP
+        run: |
+          cd package
+          zip -r "../ua-login-${GITHUB_REF_NAME#v}.zip" ua-login
+      - name: Attach ZIP to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ua-login-*.zip
