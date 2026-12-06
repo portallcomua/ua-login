@@ -43,18 +43,31 @@ class UA_Login_Settings {
     public function register() { register_setting( 'ua_login_group', 'ua_login_settings', array( $this, 'sanitize' ) ); }
 
     public function sanitize( $input ) {
+        $input = is_array( $input ) ? wp_unslash( $input ) : array();
         $out = UA_Login::settings();
-        foreach ( array( 'enable_registration','enable_google','auto_menu','floating_button' ) as $key ) $out[$key] = ! empty( $input[$key] ) ? '1' : '0';
-        $out['google_client_id'] = sanitize_text_field( $input['google_client_id'] ?? '' );
-        $out['google_client_secret'] = sanitize_text_field( $input['google_client_secret'] ?? '' );
-        $out['login_redirect'] = esc_url_raw( $input['login_redirect'] ?? '' );
-        $out['logout_redirect'] = esc_url_raw( $input['logout_redirect'] ?? '' );
-        $out['menu_locations'] = array_map( 'sanitize_key', (array) ( $input['menu_locations'] ?? array() ) );
-        $out['button_text'] = sanitize_text_field( $input['button_text'] ?? '' );
-        $out['floating_position'] = in_array( $input['floating_position'] ?? 'right', array( 'left','right' ), true ) ? $input['floating_position'] : 'right';
-        foreach ( array( 'primary_color'=>'#2563eb','text_color'=>'#172033','surface_color'=>'#ffffff' ) as $key=>$default ) $out[$key] = sanitize_hex_color( $input[$key] ?? '' ) ?: $default;
-        $out['border_radius'] = min( 40, max( 0, absint( $input['border_radius'] ?? 16 ) ) );
-        $out['form_width'] = min( 720, max( 320, absint( $input['form_width'] ?? 440 ) ) );
+        $tab = sanitize_key( $input['_tab'] ?? 'general' );
+
+        // Preserve values from every other tab when options.php saves one tab.
+        if ( 'general' === $tab ) {
+            $out['enable_registration'] = ! empty( $input['enable_registration'] ) ? '1' : '0';
+            $out['login_redirect'] = esc_url_raw( $input['login_redirect'] ?? '' );
+            $out['logout_redirect'] = esc_url_raw( $input['logout_redirect'] ?? '' );
+        } elseif ( 'google' === $tab ) {
+            $out['enable_google'] = ! empty( $input['enable_google'] ) ? '1' : '0';
+            $out['google_client_id'] = sanitize_text_field( $input['google_client_id'] ?? '' );
+            $out['google_client_secret'] = sanitize_text_field( $input['google_client_secret'] ?? '' );
+        } elseif ( 'design' === $tab ) {
+            $out['auto_menu'] = ! empty( $input['auto_menu'] ) ? '1' : '0';
+            $out['floating_button'] = ! empty( $input['floating_button'] ) ? '1' : '0';
+            $out['menu_locations'] = isset( $input['menu_locations'] ) ? array_map( 'sanitize_key', (array) $input['menu_locations'] ) : array();
+            $out['button_text'] = sanitize_text_field( $input['button_text'] ?? '' );
+            $out['floating_position'] = in_array( $input['floating_position'] ?? 'right', array( 'left', 'right' ), true ) ? $input['floating_position'] : 'right';
+            foreach ( array( 'primary_color' => '#2563eb', 'text_color' => '#172033', 'surface_color' => '#ffffff' ) as $key => $default ) {
+                $out[ $key ] = sanitize_hex_color( $input[ $key ] ?? '' ) ?: $default;
+            }
+            $out['border_radius'] = min( 40, max( 0, absint( $input['border_radius'] ?? 16 ) ) );
+            $out['form_width'] = min( 720, max( 320, absint( $input['form_width'] ?? 440 ) ) );
+        }
         return $out;
     }
 
@@ -72,7 +85,7 @@ class UA_Login_Settings {
             </nav>
             <?php if ( 'success' === $status ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Google OAuth test completed successfully.', 'ua-login' ); ?></p></div><?php endif; ?>
             <?php if ( 'error' === $status ) : ?><div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'Google OAuth test failed.', 'ua-login' ); ?> <?php echo esc_html( $message ); ?></p></div><?php endif; ?>
-            <form method="post" action="options.php"><?php settings_fields( 'ua_login_group' ); ?>
+            <form method="post" action="options.php"><?php settings_fields( 'ua_login_group' ); ?><input type="hidden" name="ua_login_settings[_tab]" value="<?php echo esc_attr( $tab ); ?>">
             <?php if ( 'general' === $tab ) : ?><div class="ua-admin-grid">
                 <section class="ua-admin-card"><h2><?php esc_html_e('General','ua-login'); ?></h2><p><label><input type="checkbox" name="ua_login_settings[enable_registration]" value="1" <?php checked($s['enable_registration'],'1'); ?>> <?php esc_html_e('Allow new user registration','ua-login'); ?></label></p><p><label><strong><?php esc_html_e('After login','ua-login'); ?></strong></label><br><input class="regular-text" type="url" name="ua_login_settings[login_redirect]" value="<?php echo esc_attr($s['login_redirect']); ?>"></p><p><label><strong><?php esc_html_e('After logout','ua-login'); ?></strong></label><br><input class="regular-text" type="url" name="ua_login_settings[logout_redirect]" value="<?php echo esc_attr($s['logout_redirect']); ?>"></p></section>
                 <section class="ua-admin-card"><h2><?php esc_html_e('Compatibility','ua-login'); ?></h2><p>WordPress, WooCommerce, Elementor, Bricks, Gutenberg.</p><p><?php esc_html_e('GitHub updates','ua-login'); ?>: <code><?php echo esc_html(UA_LOGIN_GITHUB_REPO); ?></code></p></section></div>
@@ -80,7 +93,7 @@ class UA_Login_Settings {
             <?php elseif ( 'design' === $tab ) : ?><div class="ua-admin-grid"><section class="ua-admin-card is-wide"><h2><?php esc_html_e('Output methods','ua-login'); ?></h2><div class="ua-output-grid"><div class="ua-output"><h3><?php esc_html_e('Site menu','ua-login'); ?></h3><label><input type="checkbox" name="ua_login_settings[auto_menu]" value="1" <?php checked($s['auto_menu'],'1'); ?>> <?php esc_html_e('Add login/account item to selected menus','ua-login'); ?></label><div class="ua-menu-list"><?php foreach($locations as $key=>$label): ?><label><input type="checkbox" name="ua_login_settings[menu_locations][]" value="<?php echo esc_attr($key); ?>" <?php checked(in_array($key,(array)$s['menu_locations'],true)); ?>> <?php echo esc_html($label); ?></label><?php endforeach; ?></div></div><div class="ua-output"><h3><?php esc_html_e('Floating popup button','ua-login'); ?></h3><label><input type="checkbox" name="ua_login_settings[floating_button]" value="1" <?php checked($s['floating_button'],'1'); ?>> <?php esc_html_e('Show floating login button','ua-login'); ?></label><p><select name="ua_login_settings[floating_position]"><option value="right" <?php selected($s['floating_position'],'right'); ?>><?php esc_html_e('Bottom right','ua-login'); ?></option><option value="left" <?php selected($s['floating_position'],'left'); ?>><?php esc_html_e('Bottom left','ua-login'); ?></option></select></p></div><div class="ua-output"><h3><?php esc_html_e('Widget','ua-login'); ?></h3><p><?php esc_html_e('Add the UA Login widget in Appearance → Widgets or in the site editor.','ua-login'); ?></p></div><div class="ua-output"><h3><?php esc_html_e('Shortcode','ua-login'); ?></h3><p><code>[ua_login]</code></p><p><code>[ua_login display="form"]</code></p></div></div></section><section class="ua-admin-card is-wide"><h2><?php esc_html_e('Appearance','ua-login'); ?></h2><p><label><strong><?php esc_html_e('Button text','ua-login'); ?></strong></label><br><input class="regular-text" type="text" name="ua_login_settings[button_text]" value="<?php echo esc_attr($s['button_text']); ?>"></p><div class="ua-color-row"><label><?php esc_html_e('Primary color','ua-login'); ?><input type="color" name="ua_login_settings[primary_color]" value="<?php echo esc_attr($s['primary_color']); ?>"></label><label><?php esc_html_e('Text color','ua-login'); ?><input type="color" name="ua_login_settings[text_color]" value="<?php echo esc_attr($s['text_color']); ?>"></label><label><?php esc_html_e('Form background','ua-login'); ?><input type="color" name="ua_login_settings[surface_color]" value="<?php echo esc_attr($s['surface_color']); ?>"></label></div><p class="ua-range"><label><?php esc_html_e('Corner radius','ua-login'); ?></label><input type="number" min="0" max="40" name="ua_login_settings[border_radius]" value="<?php echo esc_attr($s['border_radius']); ?>"></p><p class="ua-range"><label><?php esc_html_e('Form width','ua-login'); ?></label><input type="number" min="320" max="720" name="ua_login_settings[form_width]" value="<?php echo esc_attr($s['form_width']); ?>"></p></section></div>
             <?php else : ?><section class="ua-admin-card"><h2><?php esc_html_e('Output and help','ua-login'); ?></h2><p><code>[ua_login]</code> — <?php esc_html_e('button','ua-login'); ?></p><p><code>[ua_login display="form"]</code> — <?php esc_html_e('inline form','ua-login'); ?></p><p><?php esc_html_e('The widget is available in WordPress widgets and compatible page builders.','ua-login'); ?></p></section><?php endif; ?>
             <?php submit_button(__('Save changes','ua-login')); ?></form>
-            <script>var c=document.getElementById('ua-copy-callback');if(c)c.addEventListener('click',function(){var b=this,t=document.getElementById('ua-callback-url').innerText;navigator.clipboard.writeText(t).then(function(){b.textContent=<?php echo wp_json_encode(__('Copied','ua-login')); ?>;});});</script>
+            <script>var c=document.getElementById('ua-copy-callback');if(c)c.addEventListener('click',function(){var b=this,t=document.getElementById('ua-callback-url').innerText;var done=function(){b.textContent=<?php echo wp_json_encode(__('Copied','ua-login')); ?>;};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done);return;}var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}finally{a.remove();}});</script>
         </div><?php
     }
 }
