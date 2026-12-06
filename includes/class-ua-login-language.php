@@ -113,6 +113,7 @@ class UA_Login_Language {
         if ( 'ua-login' !== $domain || ! self::is_ukrainian() ) {
             return $translated;
         }
+        if ( $translated !== $text ) { return $translated; }
         return isset( self::$uk[ $text ] ) ? self::$uk[ $text ] : $translated;
     }
 }
