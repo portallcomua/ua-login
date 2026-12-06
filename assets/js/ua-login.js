@@ -61,6 +61,26 @@
     }
   });
 
+  document.addEventListener('click', function (e) {
+    const link = e.target.closest('.ua-login-menu-account > .ua-login-account-link');
+    if (!link) {
+      if (!e.target.closest('.ua-login-menu-account')) {
+        document.querySelectorAll('.ua-login-menu-account.is-open').forEach(function (item) {
+          item.classList.remove('is-open');
+          const toggle = item.querySelector('.ua-login-account-link');
+          if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        });
+      }
+      return;
+    }
+    const item = link.parentElement;
+    if (!item.classList.contains('is-open')) {
+      e.preventDefault();
+      item.classList.add('is-open');
+      link.setAttribute('aria-expanded', 'true');
+    }
+  });
+
   document.addEventListener('keydown', function (e) {
     if (!modal || modal.hidden) return;
     if (e.key === 'Escape') { closeModal(); return; }
