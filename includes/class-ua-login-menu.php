@@ -23,7 +23,8 @@ class UA_Login_Menu {
             $profile = function_exists( 'wc_get_account_endpoint_url' ) && class_exists( 'WooCommerce' )
                 ? wc_get_page_permalink( 'myaccount' )
                 : get_edit_profile_url( $user->ID );
-            $logout  = wp_logout_url( $settings['logout_redirect'] ?: home_url( '/' ) );
+            $logout_target = UA_Login::is_pro() ? $settings['logout_redirect'] : '';
+            $logout  = wp_logout_url( $logout_target ?: home_url( '/' ) );
 
             $items .= '<li class="menu-item menu-item-has-children ua-login-menu-account">';
             $items .= '<a href="' . esc_url( $profile ) . '" class="ua-login-account-link"><span class="ua-login-avatar" aria-hidden="true">' . esc_html( self::initial( $label ) ) . '</span><span>' . esc_html( $label ) . '</span><span class="ua-login-caret" aria-hidden="true"></span></a>';
@@ -52,6 +53,6 @@ class UA_Login_Menu {
         $profile = function_exists( 'wc_get_account_endpoint_url' ) && class_exists( 'WooCommerce' )
             ? wc_get_page_permalink( 'myaccount' )
             : get_edit_profile_url( $user->ID );
-        return '<div class="ua-login-userbox"><span class="ua-login-avatar" aria-hidden="true">' . esc_html( self::initial( $user->display_name ) ) . '</span><strong>' . esc_html( $user->display_name ) . '</strong><a href="' . esc_url( $profile ) . '">' . esc_html__( 'Profile', 'ua-login' ) . '</a><a href="' . esc_url( wp_logout_url( $settings['logout_redirect'] ?: UA_Login::current_url() ) ) . '">' . esc_html__( 'Logout', 'ua-login' ) . '</a></div>';
+        return '<div class="ua-login-userbox"><span class="ua-login-avatar" aria-hidden="true">' . esc_html( self::initial( $user->display_name ) ) . '</span><strong>' . esc_html( $user->display_name ) . '</strong><a href="' . esc_url( $profile ) . '">' . esc_html__( 'Profile', 'ua-login' ) . '</a><a href="' . esc_url( wp_logout_url( ( UA_Login::is_pro() ? $settings['logout_redirect'] : '' ) ?: UA_Login::current_url() ) ) . '">' . esc_html__( 'Logout', 'ua-login' ) . '</a></div>';
     }
 }
