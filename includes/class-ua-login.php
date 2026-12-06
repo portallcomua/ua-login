@@ -102,6 +102,10 @@ final class UA_Login {
         $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
         $parts = wp_parse_url( $request_uri );
         $path = isset( $parts['path'] ) ? '/' . ltrim( $parts['path'], '/' ) : '/';
+        $home_path = untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+        if ( $home_path && ( $path === $home_path || 0 === strpos( $path, $home_path . '/' ) ) ) {
+            $path = substr( $path, strlen( $home_path ) ) ?: '/';
+        }
         $url = home_url( $path );
         if ( ! empty( $parts['query'] ) ) {
             $url .= '?' . $parts['query'];
