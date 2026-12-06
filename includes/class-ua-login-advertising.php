@@ -20,8 +20,10 @@ final class UA_Login_Advertising {
     }
 
     private function remote_json( $path, $cache_key, $ttl ) {
-        $cached = get_transient( $cache_key );
-        if ( is_array( $cached ) ) return $cached;
+        if ( $cache_key ) {
+            $cached = get_transient( $cache_key );
+            if ( is_array( $cached ) ) return $cached;
+        }
         $response = wp_remote_get( $this->endpoint( $path ), array(
             'timeout' => 5,
             'redirection' => 2,
@@ -30,12 +32,12 @@ final class UA_Login_Advertising {
         if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) return array();
         $data = json_decode( wp_remote_retrieve_body( $response ), true );
         if ( ! is_array( $data ) ) return array();
-        set_transient( $cache_key, $data, $ttl );
+        if ( $cache_key && $ttl > 0 ) set_transient( $cache_key, $data, $ttl );
         return $data;
     }
 
     public function render_adsense() {
-        if ( is_admin() ) return;
+        if ( is_admin() || ( class_exists( 'UA_Login_PayBox' ) && UA_Login_PayBox::is_pro() ) ) return;
         $config = $this->remote_json(
             'project-config/' . self::PROJECT_SLUG,
             'ua_login_pm_config',
@@ -48,7 +50,7 @@ final class UA_Login_Advertising {
     }
 
     public function render_footer() {
-        if ( is_admin() || is_feed() ) return;
+        if ( is_admin() || is_feed() || ( class_exists( 'UA_Login_PayBox' ) && UA_Login_PayBox::is_pro() ) ) return;
         $config = $this->remote_json(
             'project-config/' . self::PROJECT_SLUG,
             'ua_login_pm_config',
@@ -56,8 +58,8 @@ final class UA_Login_Advertising {
         );
         $ad = $this->remote_json(
             'ad/' . self::PROJECT_SLUG,
-            'ua_login_pm_ad',
-            30 * MINUTE_IN_SECONDS
+            '',
+            0
         );
         $ad_html = ! empty( $ad['active'] ) && ! empty( $ad['html'] ) ? wp_kses_post( $ad['html'] ) : '';
         $banner = ! empty( $config['project_banner_html'] ) ? wp_kses_post( $config['project_banner_html'] ) : '';
