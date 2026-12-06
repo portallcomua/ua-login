@@ -15,7 +15,7 @@ final class UA_Login_PayBox {
 
     public function register_service() {
         if ( class_exists( '\\UAPM\\PayBox\\UPB_Services' ) ) {
-            \\UAPM\\PayBox\\UPB_Services::register(
+            \UAPM\PayBox\UPB_Services::register(
                 self::SERVICE_SLUG,
                 'UA Login',
                 array( 'description' => 'UA Login PRO — розширені можливості авторизації WordPress.', 'enabled' => 1 )
@@ -30,7 +30,7 @@ final class UA_Login_PayBox {
             return absint( \\UAPM\\PayBox\\upb_service_id( self::SERVICE_SLUG ) );
         }
         if ( class_exists( '\\UAPM\\PayBox\\UPB_Services' ) ) {
-            $service = \\UAPM\\PayBox\\UPB_Services::by_slug( self::SERVICE_SLUG );
+            $service = \UAPM\PayBox\UPB_Services::by_slug( self::SERVICE_SLUG );
             return $service ? absint( $service['id'] ) : 0;
         }
         return 0;
@@ -39,7 +39,7 @@ final class UA_Login_PayBox {
     public static function is_pro() {
         $service_id = self::service_id();
         if ( ! $service_id || ! class_exists( '\\UAPM\\PayBox\\UPB_Premium' ) ) return false;
-        $state = \\UAPM\\PayBox\\UPB_Premium::state( get_current_user_id(), $service_id );
+        $state = \UAPM\PayBox\UPB_Premium::state( get_current_user_id(), $service_id );
         return ! empty( $state['state'] ) && in_array( $state['state'], array( 'active', 'expiring', 'unlimited' ), true );
     }
 
