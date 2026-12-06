@@ -21,13 +21,13 @@ final class UA_Login_PayBox {
                 array( 'description' => 'UA Login PRO — розширені можливості авторизації WordPress.', 'enabled' => 1 )
             );
         } elseif ( function_exists( '\\UAPM\\PayBox\\upb_register_service' ) ) {
-            \\UAPM\\PayBox\\upb_register_service( self::SERVICE_SLUG, 'UA Login', array( 'description' => 'UA Login PRO', 'enabled' => 1 ) );
+            \UAPM\PayBox\upb_register_service( self::SERVICE_SLUG, 'UA Login', array( 'description' => 'UA Login PRO', 'enabled' => 1 ) );
         }
     }
 
     public static function service_id() {
         if ( function_exists( '\\UAPM\\PayBox\\upb_service_id' ) ) {
-            return absint( \\UAPM\\PayBox\\upb_service_id( self::SERVICE_SLUG ) );
+            return absint( \UAPM\PayBox\upb_service_id( self::SERVICE_SLUG ) );
         }
         if ( class_exists( '\\UAPM\\PayBox\\UPB_Services' ) ) {
             $service = \UAPM\PayBox\UPB_Services::by_slug( self::SERVICE_SLUG );
@@ -47,7 +47,7 @@ final class UA_Login_PayBox {
         $service_id = self::service_id();
         if ( ! $service_id ) return '';
         if ( function_exists( '\\UAPM\\PayBox\\upb_buy_button' ) ) {
-            return \\UAPM\\PayBox\\upb_buy_button( $service_id, 'Придбати UA Login PRO', 'ua-login-pro-button' );
+            return \UAPM\PayBox\upb_buy_button( $service_id, 'Придбати UA Login PRO', 'ua-login-pro-button' );
         }
         return do_shortcode( '[upb_pay id="' . self::SERVICE_SLUG . '" button="Придбати UA Login PRO"]' );
     }
