@@ -27,7 +27,7 @@ class UA_Login_Menu {
             $logout  = wp_logout_url( $logout_target ?: home_url( '/' ) );
 
             $items .= '<li class="menu-item menu-item-has-children ua-login-menu-account">';
-            $items .= '<a href="' . esc_url( $profile ) . '" class="ua-login-account-link"><span class="ua-login-avatar" aria-hidden="true">' . esc_html( self::initial( $label ) ) . '</span><span>' . esc_html( $label ) . '</span><span class="ua-login-caret" aria-hidden="true"></span></a>';
+            $items .= '<a href="' . esc_url( $profile ) . '" class="ua-login-account-link" aria-haspopup="true" aria-expanded="false"><span class="ua-login-avatar" aria-hidden="true">' . esc_html( self::initial( $label ) ) . '</span><span>' . esc_html( $label ) . '</span><span class="ua-login-caret" aria-hidden="true"></span></a>';
             $items .= '<ul class="sub-menu ua-login-submenu">';
             $items .= '<li class="menu-item"><a href="' . esc_url( $profile ) . '">' . esc_html__( 'Profile', 'ua-login' ) . '</a></li>';
             $items .= '<li class="menu-item"><a href="' . esc_url( $logout ) . '">' . esc_html__( 'Logout', 'ua-login' ) . '</a></li>';
