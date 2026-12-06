@@ -79,6 +79,9 @@ class UA_Login_Settings {
         $status = sanitize_key( $_GET['ua_google_test'] ?? '' ); $message = sanitize_text_field( wp_unslash( $_GET['message'] ?? '' ) );
         ?>
         <div class="wrap ua-admin-shell">
+            <?php if ( ! UA_Login::is_pro() ) : ?>
+                <div class="notice notice-info"><p><strong>UA Login PRO:</strong> <?php esc_html_e( 'Custom redirects, floating login button and advanced form design are PRO features. Basic login, registration, Google OAuth, menu, widget and shortcode remain available in Free.', 'ua-login' ); ?> <?php if ( class_exists( 'UA_Login_PayBox' ) ) { echo wp_kses_post( UA_Login_PayBox::buy_button() ); } ?></p></div>
+            <?php endif; ?>
             <div class="ua-admin-hero"><div><h1><?php esc_html_e( 'UA Login Settings', 'ua-login' ); ?></h1><p><?php esc_html_e( 'The interface language is selected automatically: Ukrainian for a Ukrainian site, English for all other site languages.', 'ua-login' ); ?></p></div><span class="ua-admin-badge"><?php echo esc_html( sprintf( '%s %s', __( 'Version', 'ua-login' ), UA_LOGIN_VERSION ) ); ?></span></div>
             <nav class="ua-tabs">
                 <?php foreach ( array('general'=>__('General','ua-login'),'google'=>__('Google OAuth','ua-login'),'design'=>__('Design','ua-login'),'help'=>__('Output and help','ua-login')) as $key=>$label ) : ?><a class="<?php echo $tab===$key?'is-active':''; ?>" href="<?php echo esc_url( add_query_arg('tab',$key,$base) ); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?>
