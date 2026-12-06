@@ -9,9 +9,19 @@
     modal.hidden = false;
     document.documentElement.classList.add('ua-login-lock');
     const panel = modal.querySelector('.ua-login-panel');
-    if (panel && redirect) panel.dataset.redirect = redirect;
-    const first = modal.querySelector('input');
-    if (first) setTimeout(() => first.focus(), 30);
+    if (panel) {
+      if (redirect) panel.dataset.redirect = redirect;
+      else delete panel.dataset.redirect;
+      const google = panel.querySelector('.ua-login-google');
+      if (google) {
+        const url = new URL(google.href, window.location.href);
+        if (redirect) url.searchParams.set('redirect', redirect);
+        else url.searchParams.delete('redirect');
+        google.href = url.toString();
+      }
+    }
+    const first = modal.querySelector('.ua-login-form.is-active input:not([type="hidden"])');
+    if (first) window.setTimeout(() => first.focus(), 30);
   }
 
   function closeModal() {
@@ -25,7 +35,7 @@
     const opener = e.target.closest('.ua-login-open');
     if (opener) {
       e.preventDefault();
-      openModal(opener.dataset.redirect || window.location.href);
+      openModal(opener.dataset.redirect || '');
       return;
     }
     if (e.target.closest('[data-ua-close]')) closeModal();
@@ -47,12 +57,20 @@
       const reveal = input.type === 'password';
       input.type = reveal ? 'text' : 'password';
       toggle.setAttribute('aria-label', reveal ? UALogin.i18n.hidePassword : UALogin.i18n.showPassword);
-      toggle.textContent = reveal ? '◉' : '◌';
+      toggle.innerHTML = reveal ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 4-1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
     }
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeModal();
+    if (!modal || modal.hidden) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key === 'Tab') {
+      const items = Array.from(modal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')).filter(el => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
 
   document.addEventListener('submit', async function (e) {
@@ -65,12 +83,17 @@
     const data = new FormData(form);
     data.append('action', form.dataset.action);
     data.append('nonce', UALogin.nonce);
-    data.append('redirect', panel.dataset.redirect || window.location.href);
+    if (panel.dataset.redirect) data.append('redirect', panel.dataset.redirect);
+    if (panel.dataset.context) data.append('context', panel.dataset.context);
     submit.disabled = true;
     message.className = 'ua-login-message';
     message.textContent = UALogin.i18n.working;
     try {
       const res = await fetch(UALogin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || contentType.indexOf('application/json') === -1) {
+        throw new Error(res.status === 403 ? UALogin.i18n.refreshPage : UALogin.i18n.error);
+      }
       const json = await res.json();
       if (!json.success) throw new Error(json.data && json.data.message ? json.data.message : UALogin.i18n.error);
       message.classList.add('is-success');
