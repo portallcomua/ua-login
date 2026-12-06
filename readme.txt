@@ -1,0 +1,54 @@
+=== UA Login ===
+Contributors: portallcomua
+Tags: login, registration, google login, oauth, woocommerce
+Requires at least: 6.0
+Tested up to: 7.0
+Requires PHP: 7.4
+Stable tag: 1.3.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Modern WordPress login, registration, password recovery and native Google OAuth without third-party login plugins.
+
+== Description ==
+
+UA Login provides a responsive login interface for WordPress websites.
+
+* Standard WordPress login
+* User registration
+* Password recovery
+* Native Google OAuth 2.0
+* Popup and inline form
+* Shortcode and classic widget
+* Automatic menu integration
+* Ukrainian interface for Ukrainian sites, English for all other languages
+* WooCommerce, Elementor, Bricks and Gutenberg compatibility
+
+== Installation ==
+
+1. Upload the `ua-login` folder to `/wp-content/plugins/` or install the ZIP from WordPress.
+2. Activate UA Login.
+3. Open UAServer Plugins -> UA Login.
+4. Configure Google OAuth when needed.
+5. Add `[ua_login]` or enable automatic menu integration.
+
+== Frequently Asked Questions ==
+
+= What is the Google redirect URI? =
+
+Copy the exact URI shown on the UA Login settings page into the Authorized redirect URIs field of your Google OAuth web application.
+
+= Does the plugin require Nextend Social Login? =
+
+No. Google OAuth is implemented directly through the official Google OAuth endpoints.
+
+== Changelog ==
+
+= 1.3.0 =
+* Automatic Ukrainian/English interface based on site language.
+* Shared UAServer Plugins admin menu.
+* Improved frontend and admin design.
+* Improved account menu with profile/logout dropdown.
+* Added Google OAuth test button.
+* Added GitHub Releases automatic updater.
+* Added WordPress.org-ready metadata and readme.
