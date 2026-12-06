@@ -121,7 +121,7 @@ final class UA_Login {
         }
         $dynamic_css = ':root{--ua-login-primary:' . esc_attr( $settings['primary_color'] ) . ';--ua-login-text:' . esc_attr( $settings['text_color'] ) . ';--ua-login-surface:' . esc_attr( $settings['surface_color'] ) . ';--ua-login-radius:' . absint( $settings['border_radius'] ) . 'px;--ua-login-width:' . absint( $settings['form_width'] ) . 'px;}';
         wp_add_inline_style( 'ua-login', $dynamic_css );
-        if ( ! is_user_logged_in() ) {
+        if ( ! is_user_logged_in() || '1' === self::settings()['auto_menu'] ) {
             wp_enqueue_script( 'ua-login', UA_LOGIN_URL . 'assets/js/ua-login.js', array(), UA_LOGIN_VERSION, true );
         }
         wp_localize_script( 'ua-login', 'UALogin', array(
