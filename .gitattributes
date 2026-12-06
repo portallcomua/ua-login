@@ -1,0 +1,6 @@
+# Exclude repository-only and development files from generated archives.
+.github export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
+test export-ignore
+CHANGELOG.md export-ignore
