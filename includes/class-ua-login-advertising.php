@@ -11,7 +11,6 @@ final class UA_Login_Advertising {
 
     public function __construct() {
         add_action( 'wp_footer', array( $this, 'render_footer' ), 30 );
-        add_action( 'wp_head', array( $this, 'render_adsense' ), 5 );
     }
 
     private function endpoint( $path ) {
@@ -34,19 +33,6 @@ final class UA_Login_Advertising {
         if ( ! is_array( $data ) ) return array();
         if ( $cache_key && $ttl > 0 ) set_transient( $cache_key, $data, $ttl );
         return $data;
-    }
-
-    public function render_adsense() {
-        if ( is_admin() || ( class_exists( 'UA_Login_PayBox' ) && UA_Login_PayBox::is_pro() ) ) return;
-        $config = $this->remote_json(
-            'project-config/' . self::PROJECT_SLUG,
-            'ua_login_pm_config',
-            5 * MINUTE_IN_SECONDS
-        );
-        if ( empty( $config['adsense']['enabled'] ) || empty( $config['adsense']['publisher_id'] ) ) return;
-        $publisher = sanitize_text_field( $config['adsense']['publisher_id'] );
-        if ( ! preg_match( '/^ca-pub-[0-9]{6,30}$/', $publisher ) || ! apply_filters( 'ua_login_load_project_manager_adsense', true ) ) return;
-        echo '<script async data-uapm-adsense="1" src="' . esc_url( 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . rawurlencode( $publisher ) ) . '" crossorigin="anonymous"></script>' . "\n";
     }
 
     public function render_footer() {
