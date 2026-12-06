@@ -3,23 +3,35 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class UA_Login_Auth {
     public function __construct() {
-        add_action( 'wp_ajax_nopriv_ua_login', array( $this, 'login' ) );
-        add_action( 'wp_ajax_nopriv_ua_register', array( $this, 'register' ) );
-        add_action( 'wp_ajax_nopriv_ua_lost_password', array( $this, 'lost_password' ) );
+        foreach ( array( 'ua_login' => 'login', 'ua_register' => 'register', 'ua_lost_password' => 'lost_password' ) as $action => $method ) {
+            add_action( 'wp_ajax_nopriv_' . $action, array( $this, $method ) );
+            add_action( 'wp_ajax_' . $action, array( $this, $method ) );
+        }
     }
 
     private function verify_request() {
-        if ( ! check_ajax_referer( 'ua_login_nonce', 'nonce', false ) ) {
-            wp_send_json_error( array( 'message' => __( 'Security check failed. Refresh the page and try again.', 'ua-login' ) ), 403 );
+        if ( is_user_logged_in() ) {
+            wp_send_json_success( array( 'message' => __( 'You are already logged in.', 'ua-login' ), 'redirect' => $this->redirect_url() ) );
         }
+        if ( ! check_ajax_referer( 'ua_login_nonce', 'nonce', false ) ) {
+            wp_send_json_error( array( 'message' => __( 'Security check failed. Refresh the page and try again.', 'ua-login' ), 'refresh_nonce' => true ), 403 );
+        }
+        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
+        $key = 'ua_login_rl_' . md5( $ip . '|' . sanitize_key( $_POST['action'] ?? '' ) );
+        $attempts = (int) get_transient( $key );
+        if ( $attempts >= 20 ) {
+            wp_send_json_error( array( 'message' => __( 'Too many attempts. Please try again later.', 'ua-login' ) ), 429 );
+        }
+        set_transient( $key, $attempts + 1, 15 * MINUTE_IN_SECONDS );
     }
 
     private function redirect_url( $fallback = '' ) {
         $settings = UA_Login::settings();
         $requested = isset( $_POST['redirect'] ) ? esc_url_raw( wp_unslash( $_POST['redirect'] ) ) : '';
+        $context = isset( $_POST['context'] ) ? esc_url_raw( wp_unslash( $_POST['context'] ) ) : '';
         $url = $requested ?: $settings['login_redirect'];
         if ( ! $url ) {
-            $url = $fallback ?: home_url( '/' );
+            $url = $fallback ?: ( $context ?: home_url( '/' ) );
         }
         return wp_validate_redirect( $url, home_url( '/' ) );
     }
@@ -41,6 +53,7 @@ class UA_Login_Auth {
         ), is_ssl() );
 
         if ( is_wp_error( $user ) ) {
+            do_action( 'wp_login_failed', $login, $user );
             wp_send_json_error( array( 'message' => wp_strip_all_tags( $user->get_error_message() ) ), 401 );
         }
 
@@ -64,15 +77,15 @@ class UA_Login_Auth {
         if ( ! is_email( $email ) ) {
             wp_send_json_error( array( 'message' => __( 'Enter a valid email address.', 'ua-login' ) ), 400 );
         }
-        if ( strlen( $password ) < 8 ) {
+        if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $password, 'UTF-8' ) : strlen( utf8_decode( $password ) ) ) < 8 ) {
             wp_send_json_error( array( 'message' => __( 'Password must contain at least 8 characters.', 'ua-login' ) ), 400 );
         }
         if ( email_exists( $email ) ) {
-            wp_send_json_error( array( 'message' => __( 'An account with this email already exists.', 'ua-login' ) ), 409 );
+            wp_send_json_success( array( 'message' => __( 'If registration is possible, instructions will be sent to this email address.', 'ua-login' ) ) );
         }
 
-        $base = sanitize_user( current( explode( '@', $email ) ), true );
-        $username = $base ?: 'user';
+        $base = sanitize_user( current( explode( '@', $email ) ), true ) ?: 'user';
+        $username = $base;
         $suffix = 1;
         while ( username_exists( $username ) ) {
             $username = $base . $suffix;
@@ -90,7 +103,13 @@ class UA_Login_Auth {
 
         wp_set_current_user( $user_id );
         wp_set_auth_cookie( $user_id, true, is_ssl() );
-        do_action( 'wp_login', $username, get_user_by( 'id', $user_id ) );
+        $created_user = get_user_by( 'id', $user_id );
+        if ( $created_user instanceof WP_User ) {
+            do_action( 'wp_login', $username, $created_user );
+        }
+        if ( function_exists( 'wp_new_user_notification' ) ) {
+            wp_new_user_notification( $user_id, null, 'user' );
+        }
 
         wp_send_json_success( array(
             'message'  => __( 'Registration completed.', 'ua-login' ),
@@ -107,10 +126,7 @@ class UA_Login_Auth {
 
         $_POST['user_login'] = $login;
         $result = retrieve_password();
-        if ( is_wp_error( $result ) ) {
-            wp_send_json_error( array( 'message' => wp_strip_all_tags( $result->get_error_message() ) ), 400 );
-        }
-
-        wp_send_json_success( array( 'message' => __( 'Password reset instructions have been sent to your email.', 'ua-login' ) ) );
+        // Return the same public response for known and unknown accounts.
+        wp_send_json_success( array( 'message' => __( 'If the account exists, password reset instructions have been sent to its email address.', 'ua-login' ) ) );
     }
 }
