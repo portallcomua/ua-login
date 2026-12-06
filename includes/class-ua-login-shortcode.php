@@ -18,7 +18,7 @@ class UA_Login_Shortcode {
         }
 
         $display = in_array( $atts['display'], array( 'button', 'form' ), true ) ? $atts['display'] : 'button';
-        $redirect = esc_url( $atts['redirect'] ?: UA_Login::current_url() );
+        $redirect = ! empty( $atts['redirect'] ) ? esc_url_raw( $atts['redirect'] ) : '';
         if ( 'form' === $display ) {
             ob_start();
             $inline = true;
@@ -28,6 +28,7 @@ class UA_Login_Shortcode {
 
         $settings = UA_Login::settings();
         $text = $atts['text'] ?: ( $settings['button_text'] ?: __( 'Login', 'ua-login' ) );
-        return '<button type="button" class="ua-login-open" data-redirect="' . esc_attr( $redirect ) . '">' . esc_html( $text ) . '</button>';
+        $redirect_attr = $redirect ? ' data-redirect="' . esc_attr( $redirect ) . '"' : '';
+        return '<button type="button" class="ua-login-open"' . $redirect_attr . '>' . esc_html( $text ) . '</button>';
     }
 }
