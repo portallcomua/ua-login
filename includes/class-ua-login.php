@@ -91,8 +91,14 @@ final class UA_Login {
     }
 
     public static function current_url() {
-        $scheme = is_ssl() ? 'https://' : 'http://';
-        return esc_url_raw( $scheme . wp_unslash( $_SERVER['HTTP_HOST'] ?? '' ) . wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) );
+        $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+        $parts = wp_parse_url( $request_uri );
+        $path = isset( $parts['path'] ) ? '/' . ltrim( $parts['path'], '/' ) : '/';
+        $url = home_url( $path );
+        if ( ! empty( $parts['query'] ) ) {
+            $url .= '?' . $parts['query'];
+        }
+        return esc_url_raw( $url );
     }
 
     public function enqueue_assets() {
@@ -100,7 +106,9 @@ final class UA_Login {
         $settings = self::settings();
         $dynamic_css = ':root{--ua-login-primary:' . esc_attr( $settings['primary_color'] ) . ';--ua-login-text:' . esc_attr( $settings['text_color'] ) . ';--ua-login-surface:' . esc_attr( $settings['surface_color'] ) . ';--ua-login-radius:' . absint( $settings['border_radius'] ) . 'px;--ua-login-width:' . absint( $settings['form_width'] ) . 'px;}';
         wp_add_inline_style( 'ua-login', $dynamic_css );
-        wp_enqueue_script( 'ua-login', UA_LOGIN_URL . 'assets/js/ua-login.js', array(), UA_LOGIN_VERSION, true );
+        if ( ! is_user_logged_in() ) {
+            wp_enqueue_script( 'ua-login', UA_LOGIN_URL . 'assets/js/ua-login.js', array(), UA_LOGIN_VERSION, true );
+        }
         wp_localize_script( 'ua-login', 'UALogin', array(
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
             'nonce'   => wp_create_nonce( 'ua_login_nonce' ),
@@ -109,6 +117,7 @@ final class UA_Login {
                 'error'   => __( 'Something went wrong. Please try again.', 'ua-login' ),
                 'showPassword' => __( 'Show password', 'ua-login' ),
                 'hidePassword' => __( 'Hide password', 'ua-login' ),
+                'refreshPage' => __( 'Your session has expired. Refresh the page and try again.', 'ua-login' ),
             ),
         ) );
     }
