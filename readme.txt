@@ -4,7 +4,7 @@ Tags: login, registration, google login, oauth, woocommerce
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,14 @@ Copy the exact URI shown on the UA Login settings page into the Authorized redir
 No. Google OAuth is implemented directly through the official Google OAuth endpoints.
 
 == Changelog ==
+
+= 1.3.2 =
+* Added UA Project Manager Pay Box integration and PRO license checks.
+* Added centralized footer advertising for Free installations.
+* Added automatic versioned PRO and WordPress.org Free ZIP release builds.
+* Added nonce refresh for cached pages, touch-friendly account menu and safer registration responses.
+* Gated custom redirects, floating login button and advanced form styling behind PRO activation.
+
 
 = 1.3.1 =
 * Fixed tab-specific settings saves and preserved values across settings tabs.
