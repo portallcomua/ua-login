@@ -42,7 +42,7 @@ class UA_Login_Updater {
     private function package_url( $release ) {
         if ( ! empty( $release['assets'] ) && is_array( $release['assets'] ) ) {
             foreach ( $release['assets'] as $asset ) {
-                if ( ! empty( $asset['browser_download_url'] ) && preg_match( '/ua-login.*\.zip$/i', $asset['name'] ?? '' ) ) {
+                if ( ! empty( $asset['browser_download_url'] ) && preg_match( '/^ua-login-[0-9.]+\.zip$/i', $asset['name'] ?? '' ) ) {
                     return esc_url_raw( $asset['browser_download_url'] );
                 }
             }
