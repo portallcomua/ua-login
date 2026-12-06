@@ -1,27 +1,43 @@
-name: Build and attach UA Login ZIP
+name: Build and publish UA Login release
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Prepare plugin directory
+      - name: Read plugin version
+        id: meta
+        run: |
+          VERSION=$(php -r '$s=file_get_contents("ua-login.php"); preg_match("/Version:\\s*([0-9.]+)/", $s, $m); echo $m[1] ?? "";')
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Prepare plugin package
         run: |
           mkdir -p package/ua-login
           rsync -a ./ package/ua-login/ --exclude='.git' --exclude='.github' --exclude='package' --exclude='test'
-      - name: Build installable ZIP
-        run: |
           cd package
-          zip -r "../ua-login-${GITHUB_REF_NAME#v}.zip" ua-login
-      - name: Attach ZIP to GitHub Release
+          zip -r "../ua-login-${{ steps.meta.outputs.version }}.zip" ua-login
+      - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ua-login-*.zip
+          tag_name: v${{ steps.meta.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: UA Login v${{ steps.meta.outputs.version }}
+          body: |
+            UA Login update.
+
+            Includes authentication fixes, Google OAuth security improvements,
+            UA Project Manager Pay Box integration and centralized footer advertising.
+          files: ua-login-${{ steps.meta.outputs.version }}.zip
+          overwrite_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
