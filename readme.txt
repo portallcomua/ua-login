@@ -2,9 +2,9 @@
 Contributors: portallcomua
 Tags: login, registration, google login, oauth, woocommerce
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,15 @@ Copy the exact URI shown on the UA Login settings page into the Authorized redir
 No. Google OAuth is implemented directly through the official Google OAuth endpoints.
 
 == Changelog ==
+
+= 1.3.1 =
+* Fixed tab-specific settings saves and preserved values across settings tabs.
+* Improved redirect handling for password and Google sign-in.
+* Added Google OAuth browser binding and Google subject account matching.
+* Added AJAX rate limiting, authenticated AJAX handlers and safer response handling.
+* Improved password validation, registration notifications and accessible modal controls.
+* Fixed inline design variables and account menu submenu visibility.
+
 
 = 1.3.0 =
 * Automatic Ukrainian/English interface based on site language.
