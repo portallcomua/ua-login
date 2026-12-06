@@ -25,7 +25,9 @@ class UA_Login_Google {
             $this->test_redirect( 'error', __( 'Google login is not configured.', 'ua-login' ) );
         }
         $state = wp_generate_password( 32, false, false );
-        set_transient( 'ua_login_google_' . $state, array( 'redirect' => admin_url( 'admin.php?page=ua-login' ), 'test' => 1 ), 10 * MINUTE_IN_SECONDS );
+        $binding = wp_generate_password( 48, false, false );
+        self::set_binding_cookie( $binding );
+        set_transient( 'ua_login_google_' . $state, array( 'redirect' => admin_url( 'admin.php?page=ua-login' ), 'binding' => hash( 'sha256', $binding ), 'test' => 1 ), 10 * MINUTE_IN_SECONDS );
         $url = add_query_arg( array(
             'client_id' => $settings['google_client_id'],
             'redirect_uri' => self::callback_url(),
@@ -53,10 +55,37 @@ class UA_Login_Google {
         return admin_url( 'admin-post.php?action=ua_google_callback' );
     }
 
+    private static function set_binding_cookie( $token ) {
+        $name = 'ua_login_google_bind';
+        $options = array(
+            'expires'  => time() + 10 * MINUTE_IN_SECONDS,
+            'path'     => defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/',
+            'secure'   => is_ssl(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        );
+        setcookie( $name, $token, $options );
+        $_COOKIE[ $name ] = $token;
+    }
+
+    private static function clear_binding_cookie() {
+        $name = 'ua_login_google_bind';
+        $options = array(
+            'expires'  => time() - HOUR_IN_SECONDS,
+            'path'     => defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/',
+            'secure'   => is_ssl(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        );
+        setcookie( $name, '', $options );
+        unset( $_COOKIE[ $name ] );
+    }
+
     public static function start_url( $redirect = '' ) {
         return add_query_arg( array(
             'action'   => 'ua_google_start',
-            'redirect' => rawurlencode( $redirect ?: UA_Login::current_url() ),
+            'redirect' => $redirect ? $redirect : '',
+            'context'  => UA_Login::current_url(),
         ), admin_url( 'admin-post.php' ) );
     }
 
@@ -66,9 +95,12 @@ class UA_Login_Google {
             wp_die( esc_html__( 'Google login is not configured.', 'ua-login' ) );
         }
 
-        $redirect = isset( $_GET['redirect'] ) ? rawurldecode( sanitize_text_field( wp_unslash( $_GET['redirect'] ) ) ) : home_url( '/' );
+        $redirect = isset( $_GET['redirect'] ) ? esc_url_raw( wp_unslash( $_GET['redirect'] ) ) : '';
+        $context = isset( $_GET['context'] ) ? esc_url_raw( wp_unslash( $_GET['context'] ) ) : '';
         $state = wp_generate_password( 32, false, false );
-        set_transient( 'ua_login_google_' . $state, array( 'redirect' => $redirect ), 10 * MINUTE_IN_SECONDS );
+        $binding = wp_generate_password( 48, false, false );
+        self::set_binding_cookie( $binding );
+        set_transient( 'ua_login_google_' . $state, array( 'redirect' => $redirect, 'context' => $context, 'binding' => hash( 'sha256', $binding ) ), 10 * MINUTE_IN_SECONDS );
 
         $url = add_query_arg( array(
             'client_id'             => $settings['google_client_id'],
@@ -95,7 +127,9 @@ class UA_Login_Google {
         if ( $oauth_error && is_array( $saved ) && ! empty( $saved['test'] ) ) {
             $this->test_redirect( 'error', $oauth_error );
         }
-        if ( ! $state || ! $code || ! is_array( $saved ) ) {
+        $cookie_binding = isset( $_COOKIE['ua_login_google_bind'] ) ? sanitize_text_field( wp_unslash( $_COOKIE['ua_login_google_bind'] ) ) : '';
+        self::clear_binding_cookie();
+        if ( ! $state || ! $code || ! is_array( $saved ) || empty( $saved['binding'] ) || ! $cookie_binding || ! hash_equals( (string) $saved['binding'], hash( 'sha256', $cookie_binding ) ) ) {
             wp_die( esc_html__( 'Invalid or expired Google authorization request.', 'ua-login' ) );
         }
 
@@ -127,10 +161,12 @@ class UA_Login_Google {
             'headers' => array( 'Authorization' => 'Bearer ' . $token_data['access_token'] ),
         ) );
         if ( is_wp_error( $user_response ) ) {
+            if ( ! empty( $saved['test'] ) ) { $this->test_redirect( 'error', $user_response->get_error_message() ); }
             wp_die( esc_html( $user_response->get_error_message() ) );
         }
         $profile = json_decode( wp_remote_retrieve_body( $user_response ), true );
         if ( empty( $profile['email'] ) || empty( $profile['sub'] ) || empty( $profile['email_verified'] ) ) {
+            if ( ! empty( $saved['test'] ) ) { $this->test_redirect( 'error', __( 'Google account email could not be verified.', 'ua-login' ) ); }
             wp_die( esc_html__( 'Google account email could not be verified.', 'ua-login' ) );
         }
 
@@ -138,7 +174,8 @@ class UA_Login_Google {
             $this->test_redirect( 'success' );
         }
 
-        $user = get_user_by( 'email', sanitize_email( $profile['email'] ) );
+        $matched = get_users( array( 'meta_key' => 'ua_login_google_sub', 'meta_value' => sanitize_text_field( $profile['sub'] ), 'number' => 1, 'count_total' => false ) );
+        $user = ! empty( $matched ) ? $matched[0] : get_user_by( 'email', sanitize_email( $profile['email'] ) );
         if ( ! $user ) {
             if ( '1' !== $settings['enable_registration'] ) {
                 wp_die( esc_html__( 'Registration is disabled.', 'ua-login' ) );
@@ -175,7 +212,7 @@ class UA_Login_Google {
         wp_set_auth_cookie( $user->ID, true, is_ssl() );
         do_action( 'wp_login', $user->user_login, $user );
 
-        $target = ! empty( $saved['redirect'] ) ? $saved['redirect'] : $settings['login_redirect'];
+        $target = ! empty( $saved['redirect'] ) ? $saved['redirect'] : ( ! empty( $settings['login_redirect'] ) ? $settings['login_redirect'] : ( ! empty( $saved['context'] ) ? $saved['context'] : home_url( '/' ) ) );
         wp_safe_redirect( wp_validate_redirect( $target, home_url( '/' ) ) );
         exit;
     }
