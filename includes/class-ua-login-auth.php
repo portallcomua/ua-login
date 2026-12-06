@@ -85,11 +85,15 @@ class UA_Login_Auth {
         if ( ! is_email( $email ) ) {
             wp_send_json_error( array( 'message' => __( 'Enter a valid email address.', 'ua-login' ) ), 400 );
         }
-        if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $password, 'UTF-8' ) : strlen( utf8_decode( $password ) ) ) < 8 ) {
+        $password_length = function_exists( 'mb_strlen' ) ? mb_strlen( $password, 'UTF-8' ) : preg_match_all( '/./us', $password, $password_chars );
+        if ( false === $password_length || $password_length < 8 ) {
             wp_send_json_error( array( 'message' => __( 'Password must contain at least 8 characters.', 'ua-login' ) ), 400 );
         }
         if ( email_exists( $email ) ) {
-            wp_send_json_success( array( 'message' => __( 'If registration is possible, instructions will be sent to this email address.', 'ua-login' ) ) );
+            wp_send_json_success( array(
+                'message'  => __( 'If an account exists, you can sign in; otherwise your registration is complete.', 'ua-login' ),
+                'redirect' => $this->redirect_url(),
+            ) );
         }
 
         $base = sanitize_user( current( explode( '@', $email ) ), true ) ?: 'user';
@@ -120,7 +124,7 @@ class UA_Login_Auth {
         }
 
         wp_send_json_success( array(
-            'message'  => __( 'Registration completed.', 'ua-login' ),
+            'message'  => __( 'If an account exists, you can sign in; otherwise your registration is complete.', 'ua-login' ),
             'redirect' => $this->redirect_url(),
         ) );
     }
