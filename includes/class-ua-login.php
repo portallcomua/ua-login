@@ -73,6 +73,10 @@ final class UA_Login {
         load_plugin_textdomain( 'ua-login', false, dirname( UA_LOGIN_BASENAME ) . '/languages' );
     }
 
+    public static function is_pro() {
+        return class_exists( 'UA_Login_PayBox' ) && UA_Login_PayBox::is_pro();
+    }
+
     public static function settings() {
         return wp_parse_args( get_option( 'ua_login_settings', array() ), array(
             'enable_registration' => '1',
@@ -108,6 +112,13 @@ final class UA_Login {
     public function enqueue_assets() {
         wp_enqueue_style( 'ua-login', UA_LOGIN_URL . 'assets/css/ua-login.css', array(), UA_LOGIN_VERSION );
         $settings = self::settings();
+        if ( ! self::is_pro() ) {
+            $settings['primary_color'] = '#2563eb';
+            $settings['text_color'] = '#172033';
+            $settings['surface_color'] = '#ffffff';
+            $settings['border_radius'] = 16;
+            $settings['form_width'] = 440;
+        }
         $dynamic_css = ':root{--ua-login-primary:' . esc_attr( $settings['primary_color'] ) . ';--ua-login-text:' . esc_attr( $settings['text_color'] ) . ';--ua-login-surface:' . esc_attr( $settings['surface_color'] ) . ';--ua-login-radius:' . absint( $settings['border_radius'] ) . 'px;--ua-login-width:' . absint( $settings['form_width'] ) . 'px;}';
         wp_add_inline_style( 'ua-login', $dynamic_css );
         if ( ! is_user_logged_in() ) {
@@ -139,7 +150,7 @@ final class UA_Login {
             return;
         }
         $settings = self::settings();
-        if ( '1' !== $settings['floating_button'] ) {
+        if ( ! self::is_pro() || '1' !== $settings['floating_button'] ) {
             return;
         }
         $position = 'left' === $settings['floating_position'] ? 'left' : 'right';
