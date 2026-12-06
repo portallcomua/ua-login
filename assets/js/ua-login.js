@@ -89,7 +89,19 @@
     message.className = 'ua-login-message';
     message.textContent = UALogin.i18n.working;
     try {
-      const res = await fetch(UALogin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data });
+      let res = await fetch(UALogin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data });
+      if (res.status === 403) {
+        const nonceRequest = new FormData();
+        nonceRequest.append('action', 'ua_login_nonce');
+        const nonceResponse = await fetch(UALogin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: nonceRequest, cache: 'no-store' });
+        const nonceJson = await nonceResponse.json();
+        if (!nonceResponse.ok || !nonceJson.success || !nonceJson.data || !nonceJson.data.nonce) {
+          throw new Error(UALogin.i18n.refreshPage);
+        }
+        UALogin.nonce = nonceJson.data.nonce;
+        data.set('nonce', UALogin.nonce);
+        res = await fetch(UALogin.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: data });
+      }
       const contentType = res.headers.get('content-type') || '';
       if (!res.ok || contentType.indexOf('application/json') === -1) {
         throw new Error(res.status === 403 ? UALogin.i18n.refreshPage : UALogin.i18n.error);
