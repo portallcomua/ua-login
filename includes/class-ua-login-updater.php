@@ -72,6 +72,15 @@ class UA_Login_Updater {
                 'requires_php'=> '7.4',
             );
         }
+        } else {
+            $transient->no_update[ UA_LOGIN_BASENAME ] = (object) array(
+                'slug' => 'ua-login',
+                'plugin' => UA_LOGIN_BASENAME,
+                'new_version' => $version,
+                'url' => 'https://github.com/' . UA_LOGIN_GITHUB_REPO,
+                'package' => $this->package_url( $release ),
+            );
+        }
         return $transient;
     }
 
@@ -94,7 +103,7 @@ class UA_Login_Updater {
             'download_link' => $this->package_url( $release ),
             'sections'      => array(
                 'description' => esc_html__( 'Modern login, registration, password recovery and native Google OAuth for WordPress.', 'ua-login' ),
-                'changelog'   => wp_kses_post( nl2br( $release['body'] ?? '' ) ),
+                'changelog'   => wp_kses_post( wpautop( make_clickable( (string) ( $release['body'] ?? '' ) ) ) ),
             ),
         );
     }
@@ -110,6 +119,9 @@ class UA_Login_Updater {
         global $wp_filesystem;
         if ( ! $wp_filesystem ) {
             return $source;
+        }
+        if ( $wp_filesystem->exists( $expected ) ) {
+            $wp_filesystem->delete( $expected, true );
         }
         if ( $wp_filesystem->move( $source, $expected, true ) ) {
             return trailingslashit( $expected );
