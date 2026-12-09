@@ -10,7 +10,7 @@ final class UA_Login_Advertising {
     const CENTRAL_SITE = 'https://uaserver.pp.ua';
 
     public function __construct() {
-        add_action( 'wp_footer', array( $this, 'render_footer' ), 30 );
+        add_action( 'admin_footer', array( $this, 'render_footer' ), 30 );
     }
 
     private function endpoint( $path ) {
@@ -36,7 +36,10 @@ final class UA_Login_Advertising {
     }
 
     public function render_footer() {
-        if ( is_admin() || is_feed() || ( class_exists( 'UA_Login_PayBox' ) && UA_Login_PayBox::is_pro() ) ) return;
+        if ( ! is_admin() || is_feed() || ( class_exists( 'UA_Login_PayBox' ) && UA_Login_PayBox::is_pro() ) ) return;
+        if ( ! function_exists( 'get_current_screen' ) ) return;
+        $screen = get_current_screen();
+        if ( ! $screen || ! in_array( $screen->id, array( 'toplevel_page_ua-login', 'ua-login_page_ua-login' ), true ) ) return;
         $config = $this->remote_json(
             'project-config/' . self::PROJECT_SLUG,
             'ua_login_pm_config',
