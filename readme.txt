@@ -4,7 +4,7 @@ Tags: login, registration, google login, oauth, woocommerce
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,7 @@ UA Login provides a responsive login interface for WordPress websites.
 * Automatic menu integration
 * Ukrainian interface for Ukrainian sites, English for all other languages
 * WooCommerce, Elementor, Bricks and Gutenberg compatibility
+* HivePress authentication pages, forms and modals routed to UA Login
 
 == Installation ==
 
@@ -44,6 +45,11 @@ No. Google OAuth is implemented directly through the official Google OAuth endpo
 
 == Changelog ==
 
+= 1.3.5 =
+* Hide HivePress login and registration forms/modals across the frontend.
+* Redirect HivePress login and registration routes to UA Login, opening the requested tab.
+* Route HivePress authentication links to UA Login while preserving return URLs.
+
 = 1.3.4 =
 * Added HivePress login and registration replacement using the UA Login page.
 * Connected UA Login and Google registrations to HivePress user lifecycle and verification.
@@ -53,7 +59,6 @@ No. Google OAuth is implemented directly through the official Google OAuth endpo
 * Fixed PRO updater package selection when Free and PRO ZIPs share a release.
 * Completed Google OAuth transient cleanup during uninstall.
 
-
 = 1.3.2 =
 * Added UA Project Manager Pay Box integration and PRO license checks.
 * Added centralized footer advertising for Free installations.
@@ -61,15 +66,13 @@ No. Google OAuth is implemented directly through the official Google OAuth endpo
 * Added nonce refresh for cached pages, touch-friendly account menu and safer registration responses.
 * Gated custom redirects, floating login button and advanced form styling behind PRO activation.
 
-
 = 1.3.1 =
 * Fixed tab-specific settings saves and preserved values across settings tabs.
 * Improved redirect handling for password and Google sign-in.
 * Added Google OAuth browser binding and Google subject account matching.
-* Added AJAX rate limiting, authenticated AJAX handlers and safer response handling.
+* Added AJAX rate limiting, authenticated AJAX handlers and safer registration responses.
 * Improved password validation, registration notifications and accessible modal controls.
 * Fixed inline design variables and account menu submenu visibility.
-
 
 = 1.3.0 =
 * Automatic Ukrainian/English interface based on site language.
