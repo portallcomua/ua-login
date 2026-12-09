@@ -6,6 +6,7 @@ class UA_Login_Updater {
 
     public function __construct() {
         $this->api_url = 'https://api.github.com/repos/' . UA_LOGIN_GITHUB_REPO . '/releases/latest';
+        add_filter( 'update_plugins_github.com', array( $this, 'github_update' ), 10, 4 );
         add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'check' ) );
         add_filter( 'plugins_api', array( $this, 'info' ), 20, 3 );
         add_filter( 'upgrader_source_selection', array( $this, 'normalize_folder' ), 10, 4 );
@@ -26,7 +27,7 @@ class UA_Login_Updater {
         ) );
 
         if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
-            set_site_transient( 'ua_login_github_release', 'error', HOUR_IN_SECONDS );
+            set_site_transient( 'ua_login_github_release', 'error', 5 * MINUTE_IN_SECONDS );
             return false;
         }
 
@@ -50,8 +51,58 @@ class UA_Login_Updater {
         return ! empty( $release['zipball_url'] ) ? esc_url_raw( $release['zipball_url'] ) : '';
     }
 
+
+    /**
+     * Native WordPress Update URI handler for GitHub-hosted releases.
+     * Plugins declaring Update URI do not rely on the legacy WordPress.org flow.
+     */
+    public function github_update( $update, $plugin_data, $plugin_file, $locales = array() ) {
+        if ( UA_LOGIN_BASENAME !== $plugin_file ) {
+            return $update;
+        }
+
+        $update_uri = isset( $plugin_data['UpdateURI'] ) ? (string) $plugin_data['UpdateURI'] : '';
+        $host = strtolower( (string) wp_parse_url( $update_uri, PHP_URL_HOST ) );
+        $path = trim( (string) wp_parse_url( $update_uri, PHP_URL_PATH ), '/' );
+        if ( 'github.com' !== $host || 'portallcomua/ua-login' !== strtolower( $path ) ) {
+            return $update;
+        }
+
+        $release = $this->release();
+        if ( ! is_array( $release ) || empty( $release['tag_name'] ) || ! empty( $release['draft'] ) || ! empty( $release['prerelease'] ) ) {
+            return $update;
+        }
+
+        $version = ltrim( sanitize_text_field( $release['tag_name'] ), 'vV' );
+        $local_version = ! empty( $plugin_data['Version'] ) ? sanitize_text_field( $plugin_data['Version'] ) : UA_LOGIN_VERSION;
+        $package = $this->package_url( $release );
+
+        if ( ! preg_match( '/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/', $version ) || ! $package ) {
+            return $update;
+        }
+
+        if ( ! version_compare( $version, $local_version, '>' ) ) {
+            return false;
+        }
+
+        return (object) array(
+            'id'          => 'https://github.com/portallcomua/ua-login',
+            'slug'        => 'ua-login',
+            'plugin'      => UA_LOGIN_BASENAME,
+            'version'     => $version,
+            'new_version' => $version,
+            'url'         => ! empty( $release['html_url'] ) ? esc_url_raw( $release['html_url'] ) : 'https://github.com/portallcomua/ua-login/releases/latest',
+            'package'     => $package,
+            'tested'      => '',
+            'requires'    => '6.0',
+            'requires_php'=> '7.4',
+            'icons'       => array(),
+            'banners'     => array(),
+        );
+    }
+
     public function check( $transient ) {
-        if ( ! is_object( $transient ) ) {
+        if ( ! is_object( $transient ) || empty( $transient->checked ) || ! is_array( $transient->checked ) || ! isset( $transient->checked[ UA_LOGIN_BASENAME ] ) ) {
             return $transient;
         }
         $release = $this->release();
@@ -59,13 +110,15 @@ class UA_Login_Updater {
             return $transient;
         }
         $version = ltrim( sanitize_text_field( $release['tag_name'] ), 'vV' );
+        $package = $this->package_url( $release );
+        if ( ! $package ) return $transient;
         if ( version_compare( $version, UA_LOGIN_VERSION, '>' ) ) {
             $transient->response[ UA_LOGIN_BASENAME ] = (object) array(
                 'slug'        => 'ua-login',
                 'plugin'      => UA_LOGIN_BASENAME,
                 'new_version' => $version,
                 'url'         => 'https://github.com/' . UA_LOGIN_GITHUB_REPO,
-                'package'     => $this->package_url( $release ),
+                'package'     => $package,
                 'icons'       => array(),
                 'banners'     => array(),
                 'tested'      => '',
@@ -80,7 +133,7 @@ class UA_Login_Updater {
                 'plugin' => UA_LOGIN_BASENAME,
                 'new_version' => $version,
                 'url' => 'https://github.com/' . UA_LOGIN_GITHUB_REPO,
-                'package' => $this->package_url( $release ),
+                'package' => $package,
             );
         }
         return $transient;
