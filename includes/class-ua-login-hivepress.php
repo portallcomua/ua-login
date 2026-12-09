@@ -23,14 +23,14 @@ class UA_Login_HivePress {
     public static function user_registered( $user_id, $values = array(), $google_verified = false ) {
         $user = get_user_by( 'id', absint( $user_id ) );
         if ( ! $user ) {
-            return;
+            return false;
         }
 
         if ( ! function_exists( 'hivepress' ) ) {
             if ( function_exists( 'wp_new_user_notification' ) ) {
                 wp_new_user_notification( $user_id, null, 'user' );
             }
-            return;
+            return false;
         }
 
         $values = is_array( $values ) ? $values : array();
@@ -40,8 +40,9 @@ class UA_Login_HivePress {
 
         do_action( 'hivepress/v1/models/user/register', $user_id, $values );
 
-        // Match HivePress' native email-verification flow for password registrations.
-        if ( ! $google_verified && get_option( 'hp_user_verify_email' ) && class_exists( '\\HivePress\\Emails\\User_Email_Verify' ) && function_exists( 'hivepress' ) ) {
+        // Google has already verified the address; password registrations follow HivePress verification settings.
+        $requires_verification = ! $google_verified && (bool) get_option( 'hp_user_verify_email' );
+        if ( $requires_verification && class_exists( 'HivePress\Emails\User_Email_Verify' ) ) {
             $email_key = md5( $user->user_email . time() . wp_rand() );
             update_user_meta( $user_id, 'hp_email_verify_key', $email_key );
 
@@ -53,7 +54,7 @@ class UA_Login_HivePress {
                 )
             );
 
-            ( new \\HivePress\\Emails\\User_Email_Verify(
+            ( new \HivePress\Emails\User_Email_Verify(
                 array(
                     'recipient' => $user->user_email,
                     'tokens'    => array(
@@ -65,7 +66,7 @@ class UA_Login_HivePress {
             ) )->send();
         }
 
-        return (bool) $requires_verification;
+        return $requires_verification;
     }
 
     public static function user_logged_in() {
