@@ -170,6 +170,8 @@ class UA_Login_HivePress {
         echo '<style id="ua-login-hide-hivepress-auth">
         .hp-modal--user-login,.hp-modal--user-register,
         .hp-form--user-login,.hp-form--user-register,
+        .hp-link--user-login,.hp-link--user-register,
+        .hp-menu__item--user-login,.hp-menu__item--user-register,
         #user_login_modal,#user_register_modal,
         [id*="user_login_modal"],[id*="user_register_modal"],
         .hp-page--user-login,.hp-page--user-register { display:none !important; }
