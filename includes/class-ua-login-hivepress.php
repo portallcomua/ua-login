@@ -65,7 +65,7 @@ class UA_Login_HivePress {
                 )
             );
 
-            ( new \\HivePress\\Emails\\User_Email_Verify(
+            ( new \HivePress\Emails\User_Email_Verify(
                 array(
                     'recipient' => $user->user_email,
                     'tokens'    => array(
