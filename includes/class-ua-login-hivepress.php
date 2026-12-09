@@ -64,6 +64,8 @@ class UA_Login_HivePress {
                 )
             ) )->send();
         }
+
+        return (bool) $requires_verification;
     }
 
     public static function user_logged_in() {
