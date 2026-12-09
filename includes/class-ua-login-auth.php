@@ -65,6 +65,8 @@ class UA_Login_Auth {
             wp_send_json_error( array( 'message' => wp_strip_all_tags( $user->get_error_message() ) ), 401 );
         }
 
+        UA_Login_HivePress::user_logged_in();
+
         wp_send_json_success( array(
             'message'  => __( 'Login successful.', 'ua-login' ),
             'redirect' => $this->redirect_url(),
@@ -113,22 +115,25 @@ class UA_Login_Auth {
             wp_update_user( array( 'ID' => $user_id, 'display_name' => $name, 'first_name' => $name ) );
         }
 
-        wp_set_current_user( $user_id );
-        wp_set_auth_cookie( $user_id, true, is_ssl() );
-        UA_Login_HivePress::user_logged_in();
-        $created_user = get_user_by( 'id', $user_id );
-        if ( $created_user instanceof WP_User ) {
-            do_action( 'wp_login', $username, $created_user );
-        }
-        UA_Login_HivePress::user_registered( $user_id, array(
+        $requires_verification = UA_Login_HivePress::user_registered( $user_id, array(
             'email'    => $email,
             'username' => $username,
             'password' => $password,
         ), false );
 
+        if ( ! $requires_verification ) {
+            wp_set_current_user( $user_id );
+            wp_set_auth_cookie( $user_id, true, is_ssl() );
+            UA_Login_HivePress::user_logged_in();
+            $created_user = get_user_by( 'id', $user_id );
+            if ( $created_user instanceof WP_User ) {
+                do_action( 'wp_login', $username, $created_user );
+            }
+        }
+
         wp_send_json_success( array(
-            'message'  => __( 'If an account exists, you can sign in; otherwise your registration is complete.', 'ua-login' ),
-            'redirect' => $this->redirect_url(),
+            'message'  => $requires_verification ? __( 'Please check your email to activate your account.', 'ua-login' ) : __( 'If an account exists, you can sign in; otherwise your registration is complete.', 'ua-login' ),
+            'redirect' => $requires_verification ? '' : $this->redirect_url(),
         ) );
     }
 
