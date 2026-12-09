@@ -35,7 +35,7 @@ class UA_Login_Auth {
     private function redirect_url( $fallback = '' ) {
         $settings = UA_Login::settings();
         $pro_active = UA_Login::is_pro();
-        $requested = $pro_active && isset( $_POST['redirect'] ) ? esc_url_raw( wp_unslash( $_POST['redirect'] ) ) : '';
+        $requested = isset( $_POST['redirect'] ) ? esc_url_raw( wp_unslash( $_POST['redirect'] ) ) : '';
         $context = isset( $_POST['context'] ) ? esc_url_raw( wp_unslash( $_POST['context'] ) ) : '';
         $url = $requested ?: ( $pro_active ? $settings['login_redirect'] : '' );
         if ( ! $url ) {
@@ -115,13 +115,16 @@ class UA_Login_Auth {
 
         wp_set_current_user( $user_id );
         wp_set_auth_cookie( $user_id, true, is_ssl() );
+        UA_Login_HivePress::user_logged_in();
         $created_user = get_user_by( 'id', $user_id );
         if ( $created_user instanceof WP_User ) {
             do_action( 'wp_login', $username, $created_user );
         }
-        if ( function_exists( 'wp_new_user_notification' ) ) {
-            wp_new_user_notification( $user_id, null, 'user' );
-        }
+        UA_Login_HivePress::user_registered( $user_id, array(
+            'email'    => $email,
+            'username' => $username,
+            'password' => $password,
+        ), false );
 
         wp_send_json_success( array(
             'message'  => __( 'If an account exists, you can sign in; otherwise your registration is complete.', 'ua-login' ),
