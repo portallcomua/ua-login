@@ -197,6 +197,7 @@ class UA_Login_Google {
                 wp_die( esc_html( $user_id->get_error_message() ) );
             }
             update_user_meta( $user_id, 'ua_login_google_sub', sanitize_text_field( $profile['sub'] ) );
+            UA_Login_HivePress::user_registered( $user_id, array( 'email' => sanitize_email( $profile['email'] ), 'username' => $username ), true );
             $user = get_user_by( 'id', $user_id );
         } else {
             $saved_sub = get_user_meta( $user->ID, 'ua_login_google_sub', true );
@@ -210,10 +211,11 @@ class UA_Login_Google {
 
         wp_set_current_user( $user->ID );
         wp_set_auth_cookie( $user->ID, true, is_ssl() );
+        UA_Login_HivePress::user_logged_in();
         do_action( 'wp_login', $user->user_login, $user );
 
         $pro_active = UA_Login::is_pro();
-        $target = ( $pro_active && ! empty( $saved['redirect'] ) ) ? $saved['redirect'] : ( ( $pro_active && ! empty( $settings['login_redirect'] ) ) ? $settings['login_redirect'] : ( ! empty( $saved['context'] ) ? $saved['context'] : home_url( '/' ) ) );
+        $target = ! empty( $saved['redirect'] ) ? $saved['redirect'] : ( ( $pro_active && ! empty( $settings['login_redirect'] ) ) ? $settings['login_redirect'] : ( ! empty( $saved['context'] ) ? $saved['context'] : home_url( '/' ) ) );
         wp_safe_redirect( wp_validate_redirect( $target, home_url( '/' ) ) );
         exit;
     }
