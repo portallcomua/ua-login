@@ -51,8 +51,8 @@ final class UA_Login_Advertising {
             0
         );
         $ad_html = ! empty( $ad['active'] ) && ! empty( $ad['html'] ) ? wp_kses_post( $ad['html'] ) : '';
-        $banner = ! empty( $config['project_banner_html'] ) ? wp_kses_post( $config['project_banner_html'] ) : '';
-        $all_projects = ! empty( $config['all_projects_url'] ) ? esc_url( $config['all_projects_url'] ) : '';
+        $banner = ! empty( $config['project_banner_visible'] ) && ! empty( $config['project_banner_html'] ) ? wp_kses_post( $config['project_banner_html'] ) : '';
+        $all_projects = ! empty( $config['all_projects_visible'] ) && ! empty( $config['all_projects_url'] ) ? esc_url( $config['all_projects_url'] ) : '';
         if ( ! $ad_html && ! $banner && ! $all_projects ) return;
         echo '<div class="ua-login-project-manager-footer-ad" style="max-width:1100px;margin:24px auto 12px;padding:12px 16px;border:1px solid #e2e8f0;border-radius:10px;box-sizing:border-box">';
         if ( $ad_html ) echo '<div class="ua-login-pm-ad">' . $ad_html . '</div>';
