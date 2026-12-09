@@ -103,7 +103,7 @@ class UA_Login_HivePress {
         if ( method_exists( $router, 'get_redirect_url' ) ) {
             $return_url = $router->get_redirect_url();
             if ( is_string( $return_url ) && $return_url && wp_validate_redirect( $return_url, '' ) ) {
-                $target = add_query_arg( 'redirect', rawurlencode( $return_url ), $target );
+                $target = add_query_arg( 'redirect', $return_url, $target );
             }
         }
 
