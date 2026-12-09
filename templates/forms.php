@@ -1,8 +1,9 @@
 <?php if ( ! defined( 'ABSPATH' ) ) { exit; }
 $settings = UA_Login::settings();
 $redirect = isset( $redirect ) ? (string) $redirect : '';
+$context = isset( $context ) ? (string) $context : UA_Login::current_url();
 ?>
-<div class="ua-login-panel <?php echo ! empty( $inline ) ? 'is-inline' : ''; ?>" data-context="<?php echo esc_attr( UA_Login::current_url() ); ?>"<?php echo $redirect ? ' data-redirect="' . esc_attr( $redirect ) . '"' : ''; ?>>
+<div class="ua-login-panel <?php echo ! empty( $inline ) ? 'is-inline' : ''; ?>" data-context="<?php echo esc_attr( $context ); ?>"<?php echo $redirect ? ' data-redirect="' . esc_attr( $redirect ) . '"' : ''; ?>>
     <div class="ua-login-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Account actions', 'ua-login' ); ?>">
         <button type="button" role="tab" aria-selected="true" aria-controls="ua-login-tab-login" id="ua-login-tab-button-login" class="is-active" data-tab="login"><?php esc_html_e( 'Login', 'ua-login' ); ?></button>
         <?php if ( '1' === $settings['enable_registration'] ) : ?><button type="button" role="tab" aria-selected="false" aria-controls="ua-login-tab-register" id="ua-login-tab-button-register" data-tab="register"><?php esc_html_e( 'Register', 'ua-login' ); ?></button><?php endif; ?>
