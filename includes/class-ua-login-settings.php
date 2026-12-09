@@ -14,19 +14,15 @@ class UA_Login_Settings {
     }
 
     public function menu() {
-        global $admin_page_hooks;
-        if ( empty( $admin_page_hooks['uaserver-plugins'] ) ) {
-            add_menu_page(
-                __( 'UAServer Plugins', 'ua-login' ),
-                __( 'UAServer Plugins', 'ua-login' ),
-                'manage_options',
-                'uaserver-plugins',
-                array( $this, 'dashboard' ),
-                $this->menu_icon(),
-                58
-            );
-        }
-        add_submenu_page( 'uaserver-plugins', __( 'UA Login Settings', 'ua-login' ), __( 'UA Login', 'ua-login' ), 'manage_options', 'ua-login', array( $this, 'page' ) );
+        add_menu_page(
+            __( 'UA Login', 'ua-login' ),
+            __( 'UA Login', 'ua-login' ),
+            'manage_options',
+            'ua-login',
+            array( $this, 'page' ),
+            $this->menu_icon(),
+            58
+        );
     }
 
     public function assets( $hook ) {
