@@ -18,7 +18,8 @@ class UA_Login_Shortcode {
         }
 
         $display = in_array( $atts['display'], array( 'button', 'form' ), true ) ? $atts['display'] : 'button';
-        $redirect = ! empty( $atts['redirect'] ) ? esc_url_raw( $atts['redirect'] ) : '';
+        $redirect = ! empty( $atts['redirect'] ) ? esc_url_raw( $atts['redirect'] ) : ( isset( $_GET['redirect'] ) ? esc_url_raw( wp_unslash( $_GET['redirect'] ) ) : '' );
+        $context = $redirect ?: UA_Login::current_url();
         if ( 'form' === $display ) {
             ob_start();
             $inline = true;
