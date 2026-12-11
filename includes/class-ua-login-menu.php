@@ -34,7 +34,8 @@ class UA_Login_Menu {
             $items .= '</ul></li>';
         } else {
             $label = $settings['button_text'] ?: __( 'Login', 'ua-login' );
-            $items .= '<li class="menu-item ua-login-menu-item"><a href="#ua-login" class="ua-login-open ua-login-menu-link" data-redirect="' . esc_attr( UA_Login::current_url() ) . '"><span class="ua-login-menu-icon" aria-hidden="true"></span><span>' . esc_html( $label ) . '</span></a></li>';
+            $login_url = add_query_arg( 'redirect', rawurlencode( UA_Login::current_url() ), UA_Login_HivePress::login_page_url() );
+            $items .= '<li class="menu-item ua-login-menu-item"><a href="' . esc_url( $login_url ) . '" class="ua-login-menu-link"><span class="ua-login-menu-icon" aria-hidden="true"></span><span>' . esc_html( $label ) . '</span></a></li>';
         }
 
         return $items;
