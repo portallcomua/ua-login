@@ -10,33 +10,73 @@ class UA_Login_Updater {
         add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'check' ) );
         add_filter( 'plugins_api', array( $this, 'info' ), 20, 3 );
         add_filter( 'upgrader_source_selection', array( $this, 'normalize_folder' ), 10, 4 );
+        add_action( 'upgrader_process_complete', array( $this, 'clear_cache' ), 10, 2 );
     }
 
     private function release() {
         $cached = get_site_transient( 'ua_login_github_release' );
-        if ( false !== $cached ) {
-            return is_array( $cached ) ? $cached : false;
+        if ( is_array( $cached ) && ! empty( $cached['tag_name'] ) ) {
+            return $cached;
         }
 
         $response = wp_remote_get( $this->api_url, array(
-            'timeout' => 10,
+            'timeout' => 12,
+            'redirection' => 3,
             'headers' => array(
                 'Accept' => 'application/vnd.github+json',
                 'User-Agent' => 'UA-Login/' . UA_LOGIN_VERSION . '; ' . home_url( '/' ),
             ),
         ) );
 
-        if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+        $data = false;
+        if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
+            $decoded = json_decode( wp_remote_retrieve_body( $response ), true );
+            if ( is_array( $decoded ) && ! empty( $decoded['tag_name'] ) && empty( $decoded['draft'] ) && empty( $decoded['prerelease'] ) ) {
+                $data = $decoded;
+            }
+        }
+
+        // Shared hosting may hit GitHub API rate limits. Fall back to the public
+        // latest-release page so WordPress can still discover the published tag.
+        if ( ! is_array( $data ) ) {
+            $page = wp_remote_get( 'https://github.com/' . UA_LOGIN_GITHUB_REPO . '/releases/latest', array(
+                'timeout' => 12,
+                'redirection' => 5,
+                'headers' => array(
+                    'Accept' => 'text/html',
+                    'User-Agent' => 'UA-Login-Updater/' . UA_LOGIN_VERSION,
+                ),
+            ) );
+
+            if ( ! is_wp_error( $page ) && 200 === (int) wp_remote_retrieve_response_code( $page ) ) {
+                $body = (string) wp_remote_retrieve_body( $page );
+                if ( preg_match( '~/' . preg_quote( UA_LOGIN_GITHUB_REPO, '~' ) . '/releases/tag/([^"?#/<>]+)~i', $body, $match ) ) {
+                    $tag = rawurldecode( html_entity_decode( $match[1], ENT_QUOTES, 'UTF-8' ) );
+                    $version = ltrim( $tag, 'vV' );
+                    if ( preg_match( '/^\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.-]+)?$/', $version ) ) {
+                        $data = array(
+                            'tag_name' => $tag,
+                            'html_url' => 'https://github.com/' . UA_LOGIN_GITHUB_REPO . '/releases/tag/' . rawurlencode( $tag ),
+                            'zipball_url' => 'https://github.com/' . UA_LOGIN_GITHUB_REPO . '/archive/refs/tags/' . rawurlencode( $tag ) . '.zip',
+                            'assets' => array(
+                                array(
+                                    'name' => 'ua-login-' . $version . '.zip',
+                                    'browser_download_url' => 'https://github.com/' . UA_LOGIN_GITHUB_REPO . '/releases/download/' . rawurlencode( $tag ) . '/ua-login-' . $version . '.zip',
+                                ),
+                            ),
+                            'body' => '',
+                        );
+                    }
+                }
+            }
+        }
+
+        if ( ! is_array( $data ) || empty( $data['tag_name'] ) ) {
             set_site_transient( 'ua_login_github_release', 'error', 5 * MINUTE_IN_SECONDS );
             return false;
         }
 
-        $data = json_decode( wp_remote_retrieve_body( $response ), true );
-        if ( ! is_array( $data ) || empty( $data['tag_name'] ) ) {
-            return false;
-        }
-
-        set_site_transient( 'ua_login_github_release', $data, 6 * HOUR_IN_SECONDS );
+        set_site_transient( 'ua_login_github_release', $data, 15 * MINUTE_IN_SECONDS );
         return $data;
     }
 
@@ -137,6 +177,18 @@ class UA_Login_Updater {
             );
         }
         return $transient;
+    }
+
+    public function clear_cache( $upgrader, $options ) {
+        if ( empty( $options['action'] ) || 'update' !== $options['action'] || empty( $options['type'] ) || 'plugin' !== $options['type'] ) {
+            return;
+        }
+        $plugins = isset( $options['plugins'] ) && is_array( $options['plugins'] ) ? $options['plugins'] : array();
+        if ( ! in_array( UA_LOGIN_BASENAME, $plugins, true ) ) {
+            return;
+        }
+        delete_site_transient( 'ua_login_github_release' );
+        delete_site_transient( 'update_plugins' );
     }
 
     public function info( $result, $action, $args ) {
