@@ -77,7 +77,7 @@ class UA_Login_Updater {
         $local_version = ! empty( $plugin_data['Version'] ) ? sanitize_text_field( $plugin_data['Version'] ) : UA_LOGIN_VERSION;
         $package = $this->package_url( $release );
 
-        if ( ! preg_match( '/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/', $version ) || ! $package ) {
+        if ( ! preg_match( '/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/', $version ) || ! $package ) {
             return $update;
         }
 
