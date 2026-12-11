@@ -50,7 +50,6 @@ final class UA_Login {
     private function __construct() {
         add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-        add_action( 'wp_footer', array( $this, 'render_modal' ) );
         add_action( 'wp_footer', array( $this, 'render_floating_button' ), 20 );
         add_action( 'admin_notices', array( $this, 'admin_notice' ) );
         add_filter( 'plugin_action_links_' . UA_LOGIN_BASENAME, array( $this, 'action_links' ) );
@@ -143,14 +142,6 @@ final class UA_Login {
         ) );
     }
 
-    public function render_modal() {
-        if ( is_user_logged_in() ) {
-            return;
-        }
-        include UA_LOGIN_PATH . 'templates/modal.php';
-    }
-
-
     public function render_floating_button() {
         if ( is_user_logged_in() ) {
             return;
@@ -161,7 +152,7 @@ final class UA_Login {
         }
         $position = 'left' === $settings['floating_position'] ? 'left' : 'right';
         $text = $settings['button_text'] ?: __( 'Login', 'ua-login' );
-        echo '<button type="button" class="ua-login-open ua-login-floating is-' . esc_attr( $position ) . '" data-redirect="' . esc_attr( self::current_url() ) . '">' . esc_html( $text ) . '</button>';
+        echo '<a class="ua-login-open ua-login-floating is-' . esc_attr( $position ) . '" href="' . esc_url( add_query_arg( 'redirect', rawurlencode( self::current_url() ), UA_Login_HivePress::login_page_url() ) ) . '">' . esc_html( $text ) . '</a>';
     }
 
     public function admin_notice() {
