@@ -29,7 +29,8 @@ class UA_Login_Shortcode {
 
         $settings = UA_Login::settings();
         $text = $atts['text'] ?: ( $settings['button_text'] ?: __( 'Login', 'ua-login' ) );
-        $redirect_attr = $redirect ? ' data-redirect="' . esc_attr( $redirect ) . '"' : '';
-        return '<button type="button" class="ua-login-open"' . $redirect_attr . '>' . esc_html( $text ) . '</button>';
+        $target = $redirect ?: UA_Login::current_url();
+        $login_url = add_query_arg( 'redirect', rawurlencode( $target ), UA_Login_HivePress::login_page_url() );
+        return '<a class="ua-login-open" href="' . esc_url( $login_url ) . '">' . esc_html( $text ) . '</a>';
     }
 }
