@@ -17,6 +17,10 @@ class UA_Login_Menu {
             return $items;
         }
 
+        if ( is_user_logged_in() && function_exists( 'hivepress' ) ) {
+            return $items;
+        }
+
         if ( is_user_logged_in() ) {
             $user    = wp_get_current_user();
             $label   = $user->display_name ?: __( 'Account', 'ua-login' );

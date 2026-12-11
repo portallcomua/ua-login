@@ -165,13 +165,6 @@ class UA_Login_HivePress {
      */
     public function hide_hivepress_auth_ui() {
         if ( is_user_logged_in() ) {
-            $settings = UA_Login::settings();
-            if ( '1' !== $settings['auto_menu'] || empty( $settings['menu_locations'] ) ) {
-                return;
-            }
-            echo '<style id="ua-login-hide-hivepress-account-menu">
-            .hp-menu__item--user-account { display:none !important; }
-            </style>';
             return;
         }
         echo '<style id="ua-login-hide-hivepress-auth">
