@@ -229,7 +229,10 @@ class UA_Login_HivePress {
 
                     // Only convert navigation links, not incidental links inside content.
                     if (!link.closest('header, nav, .hp-menu, .menu')) return;
-                    link.href = loginUrl + (isRegister ? (loginUrl.indexOf('?') === -1 ? '?' : '&') + 'ua_tab=register' : '');
+                    var targetUrl = new URL(loginUrl, window.location.origin);
+                    targetUrl.searchParams.set('redirect', window.location.href);
+                    if (isRegister) targetUrl.searchParams.set('ua_tab', 'register');
+                    link.href = targetUrl.toString();
                     link.className = 'ua-login-menu-link';
                     link.removeAttribute('data-modal');
                     link.removeAttribute('data-toggle');
