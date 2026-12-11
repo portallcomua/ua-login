@@ -202,27 +202,55 @@ class UA_Login_HivePress {
             var hivePressPaths = <?php echo wp_json_encode( array_values( $route_paths ) ); ?>;
             var normalizePath = function (path) { return (path || '/').replace(/\/$/, '') || '/'; };
 
-            // Remove HivePress' own login/register links from all frontend menus.
-            var removeHivePressAuthLinks = function () {
+            // Replace HivePress authentication links in the header with UA Login;
+            // remove duplicate HivePress authentication entries from the footer.
+            var replaceHivePressAuthLinks = function () {
                 document.querySelectorAll('a[href]').forEach(function (link) {
                     var href = link.getAttribute('href') || '';
-                    var isModal = href === '#user_login_modal' || href === '#user_register_modal';
-                    var isRoute = false;
+                    var isRegister = href === '#user_register_modal';
+                    var isAuthLink = isRegister || href === '#user_login_modal';
                     try {
                         var parsed = new URL(href, window.location.origin);
                         var path = normalizePath(parsed.pathname);
-                        isRoute = hivePressPaths.some(function (item) {
+                        if (hivePressPaths.some(function (item) {
                             return normalizePath(new URL(item, window.location.origin).pathname) === path;
-                        });
+                        })) {
+                            isAuthLink = true;
+                            isRegister = /register/i.test(path);
+                        }
                     } catch (e) {}
-                    if (!isModal && !isRoute) return;
-                    var item = link.closest('li, .hp-menu__item, .menu-item');
-                    if (item) item.remove(); else link.remove();
+                    if (!isAuthLink) return;
+
+                    var menuItem = link.closest('li, .hp-menu__item, .menu-item');
+                    if (link.closest('footer, .site-footer, .hp-footer')) {
+                        if (menuItem) menuItem.remove(); else link.remove();
+                        return;
+                    }
+
+                    // Only convert navigation links, not incidental links inside content.
+                    if (!link.closest('header, nav, .hp-menu, .menu')) return;
+                    link.href = loginUrl + (isRegister ? (loginUrl.indexOf('?') === -1 ? '?' : '&') + 'ua_tab=register' : '');
+                    link.className = 'ua-login-menu-link';
+                    link.removeAttribute('data-modal');
+                    link.removeAttribute('data-toggle');
+                    var label = (link.textContent || '').trim() || 'Login';
+                    var icon = document.createElement('span');
+                    icon.className = 'ua-login-menu-icon';
+                    icon.setAttribute('aria-hidden', 'true');
+                    var text = document.createElement('span');
+                    text.textContent = label;
+                    link.textContent = '';
+                    link.appendChild(icon);
+                    link.appendChild(text);
+                    if (menuItem) {
+                        menuItem.classList.remove('hp-menu__item--user-login', 'hp-menu__item--user-register');
+                        menuItem.classList.add('ua-login-menu-item');
+                    }
                 });
             };
-            removeHivePressAuthLinks();
+            replaceHivePressAuthLinks();
             if (window.MutationObserver) {
-                var menuObserver = new MutationObserver(removeHivePressAuthLinks);
+                var menuObserver = new MutationObserver(replaceHivePressAuthLinks);
                 menuObserver.observe(document.documentElement, { childList: true, subtree: true });
             }
 
