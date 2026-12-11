@@ -174,7 +174,10 @@ class UA_Login_HivePress {
         .hp-menu__item--user-login,.hp-menu__item--user-register,
         #user_login_modal,#user_register_modal,
         [id*="user_login_modal"],[id*="user_register_modal"],
-        .hp-page--user-login,.hp-page--user-register { display:none !important; }
+        .hp-page--user-login,.hp-page--user-register,
+        a[href*="user-login"],a[href*="user-register"],
+        a[href*="user_login"],a[href*="user_register"],
+        a[href="#user_login_modal"],a[href="#user_register_modal"] { display:none !important; }
         </style>';
     }
 
@@ -198,6 +201,30 @@ class UA_Login_HivePress {
             var loginUrl = <?php echo wp_json_encode( $login_url ); ?>;
             var hivePressPaths = <?php echo wp_json_encode( array_values( $route_paths ) ); ?>;
             var normalizePath = function (path) { return (path || '/').replace(/\/$/, '') || '/'; };
+
+            // Remove HivePress' own login/register links from all frontend menus.
+            var removeHivePressAuthLinks = function () {
+                document.querySelectorAll('a[href]').forEach(function (link) {
+                    var href = link.getAttribute('href') || '';
+                    var isModal = href === '#user_login_modal' || href === '#user_register_modal';
+                    var isRoute = false;
+                    try {
+                        var parsed = new URL(href, window.location.origin);
+                        var path = normalizePath(parsed.pathname);
+                        isRoute = hivePressPaths.some(function (item) {
+                            return normalizePath(new URL(item, window.location.origin).pathname) === path;
+                        });
+                    } catch (e) {}
+                    if (!isModal && !isRoute) return;
+                    var item = link.closest('li, .hp-menu__item, .menu-item');
+                    if (item) item.remove(); else link.remove();
+                });
+            };
+            removeHivePressAuthLinks();
+            if (window.MutationObserver) {
+                var menuObserver = new MutationObserver(removeHivePressAuthLinks);
+                menuObserver.observe(document.documentElement, { childList: true, subtree: true });
+            }
 
             document.addEventListener('click', function (event) {
                 var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
