@@ -13,7 +13,7 @@ class UA_Login_Menu {
         }
 
         $selected = (array) $settings['menu_locations'];
-        if ( $selected && ( empty( $args->theme_location ) || ! in_array( $args->theme_location, $selected, true ) ) ) {
+        if ( empty( $selected ) || empty( $args->theme_location ) || ! in_array( $args->theme_location, $selected, true ) ) {
             return $items;
         }
 
