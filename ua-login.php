@@ -3,7 +3,7 @@
  * Plugin Name: UA Login
  * Plugin URI: https://github.com/portallcomua/ua-login
  * Description: Modern login, registration, password recovery and native Google OAuth for WordPress.
- * Version: 1.3.9
+ * Version: 1.3.10
  * Author: UAServer
  * Author URI: https://uaserver.pp.ua/
  * License: GPL-2.0-or-later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'UA_LOGIN_VERSION', '1.3.9' );
+define( 'UA_LOGIN_VERSION', '1.3.10' );
 define( 'UA_LOGIN_FILE', __FILE__ );
 define( 'UA_LOGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'UA_LOGIN_PATH', plugin_dir_path( __FILE__ ) );
