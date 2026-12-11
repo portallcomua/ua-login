@@ -50,7 +50,6 @@ final class UA_Login {
     private function __construct() {
         add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-        add_action( 'wp_footer', array( $this, 'render_floating_button' ), 20 );
         add_action( 'admin_notices', array( $this, 'admin_notice' ) );
         add_filter( 'plugin_action_links_' . UA_LOGIN_BASENAME, array( $this, 'action_links' ) );
 
