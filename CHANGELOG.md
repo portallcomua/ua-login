@@ -1,3 +1,6 @@
+## Unreleased
+- Only add automatic login items to explicitly selected menu locations.
+
 ## 1.3.0
 - Added shared UAServer Plugins admin menu with branded UA icon.
 - Added Design tab, output methods, floating popup button and style controls.
