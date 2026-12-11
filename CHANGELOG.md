@@ -1,4 +1,4 @@
-## Unreleased
+## 1.3.12
 - Only add automatic login items to explicitly selected menu locations.
 - Use HivePress account and listing routes in UA Login account widgets.
 - Replace HivePress authentication and account menu entries with the UA Login menu.

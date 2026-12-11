@@ -4,7 +4,7 @@ Tags: login, registration, google login, oauth, woocommerce
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.3.5
+Stable tag: 1.3.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,11 @@ Copy the exact URI shown on the UA Login settings page into the Authorized redir
 No. Google OAuth is implemented directly through the official Google OAuth endpoints.
 
 == Changelog ==
+
+= 1.3.12 =
+* Replace HivePress authentication and account menu entries with the UA Login menu.
+* Add automatic login items only to explicitly selected menu locations.
+* List HivePress in the plugin compatibility information.
 
 = 1.3.5 =
 * Hide HivePress login and registration forms/modals across the frontend.
