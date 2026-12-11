@@ -12,7 +12,7 @@ UA Login is a lightweight WordPress authentication plugin with standard login, r
 - Ukrainian for Ukrainian sites; English for all other site languages
 - Shared **UAServer Plugins** admin menu
 - GitHub Releases automatic updates
-- WooCommerce, Elementor, Bricks and Gutenberg compatibility
+- WooCommerce, HivePress, Elementor, Bricks and Gutenberg compatibility
 
 ## Google setup
 1. Open Google Cloud Console.

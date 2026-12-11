@@ -2,6 +2,7 @@
 - Only add automatic login items to explicitly selected menu locations.
 - Use HivePress account and listing routes in UA Login account widgets.
 - Preserve HivePress's native signed-in account menu when UA Login menu integration is enabled.
+- List HivePress in the plugin's compatibility information.
 
 ## 1.3.0
 - Added shared UAServer Plugins admin menu with branded UA icon.

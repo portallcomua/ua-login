@@ -22,7 +22,7 @@ UA Login provides a responsive login interface for WordPress websites.
 * Shortcode and classic widget
 * Automatic menu integration
 * Ukrainian interface for Ukrainian sites, English for all other languages
-* WooCommerce, Elementor, Bricks and Gutenberg compatibility
+* WooCommerce, HivePress, Elementor, Bricks and Gutenberg compatibility
 * HivePress authentication pages, forms and modals routed to UA Login
 
 == Installation ==
